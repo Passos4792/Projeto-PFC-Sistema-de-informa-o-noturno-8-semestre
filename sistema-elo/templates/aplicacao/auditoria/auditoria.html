@@ -41,7 +41,7 @@
         <div class="tabela-responsiva">
 
 
-            <table>
+            <table class="tabela-cartoes">
 
                 <thead>
                     <tr>
@@ -52,9 +52,9 @@
                 <tbody>
                     {% for registro in pagina %}
                         <tr>
-                            <td>{{ registro.criado_em|date:'d/m/Y H:i:s' }}</td><td>{{ registro.autor }}</td><td>{{ registro.ip|default:'—' }}</td>
-                            <td>{{ registro.get_acao_display }}</td><td>{{ registro.entidade }}{% if registro.objeto_id %} #{{ registro.objeto_id }}{% endif %}</td>
-                            <td>{{ registro.detalhes|default:'—' }}</td>
+                            <td data-label="Data e hora">{{ registro.criado_em|date:'d/m/Y H:i:s' }}</td><td data-label="Responsável">{{ registro.autor }}</td><td data-label="IP">{{ registro.ip|default:'—' }}</td>
+                            <td data-label="Ação">{{ registro.get_acao_display }}</td><td data-label="Registro">{{ registro.entidade }}{% if registro.objeto_id %} #{{ registro.objeto_id }}{% endif %}</td>
+                            <td data-label="Detalhes">{{ registro.detalhes|default:'—' }}</td>
 
                         </tr>
                     {% empty %}

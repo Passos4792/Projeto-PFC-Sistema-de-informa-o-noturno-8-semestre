@@ -67,11 +67,16 @@ class FormularioAtividade(FormularioBase):
         self.fields['meta'].help_text = 'Opcional. Escolha qualquer meta deste aluno, independentemente do conteúdo. As metas por período contam atividades pela data de entrega.'
         self.fields['meta'].empty_label = 'Sem meta específica'
         self.fields['situacao'].help_text = 'Entregas pendentes de aprovação podem ser avaliadas na página Atividades.'
-        # Uma atividade reaberta (Concluída -> Pendente) que já teve entrega aprovada
-        # pode voltar a ser concluída pelo professor sem exigir um novo envio.
-        ja_aprovada = bool(self.instance.pk) and SolicitacaoConclusao.objects.filter(
-            atividade_id=self.instance.pk, situacao='APROVADA').exists()
-        if self.instance.situacao != 'CONCLUIDA' and not ja_aprovada:
+        # Pode ser concluída quando já teve entrega aprovada (atividade reaberta) ou quando
+        # há uma entrega aguardando avaliação, inclusive um reenvio após pedido de revisão.
+        entregas = (SolicitacaoConclusao.objects.filter(atividade_id=self.instance.pk)
+                    if self.instance.pk else SolicitacaoConclusao.objects.none())
+        ja_aprovada = entregas.filter(situacao='APROVADA').exists()
+        self.entrega_pendente = entregas.filter(situacao='PENDENTE').exists()
+        if self.entrega_pendente:
+            self.fields['situacao'].help_text = ('Há uma entrega aguardando avaliação. '
+                                                 'Escolher Concluída aprova essa entrega.')
+        if self.instance.situacao != 'CONCLUIDA' and not ja_aprovada and not self.entrega_pendente:
             self.fields['situacao'].choices = [('PENDENTE', 'Pendente'), ('CANCELADA', 'Cancelada')]
         aluno = self.data.get('aluno') if self.is_bound else self.instance.aluno_id
         self.fields['meta'].queryset = MetaAluno.objects.filter(aluno_id=aluno) if str(aluno or '').isdigit() else MetaAluno.objects.none()
@@ -99,7 +104,25 @@ class FormularioAtividade(FormularioBase):
                 else:
                     dados['disciplina'] = existente
                     dados['novo_conteudo'] = ''
+        self.instance._aprovar_entrega_pendente = (
+            self.entrega_pendente and dados.get('situacao') == Atividade.Situacao.CONCLUIDA)
         return dados
+
+    def apos_salvar(self, request):
+        """Concluir pela edição equivale a aprovar a entrega que aguardava avaliação."""
+        if not getattr(self.instance, '_aprovar_entrega_pendente', False):
+            return
+        from django.utils import timezone
+        from aplicacao.servicos.auditoria import registrar
+        professor = getattr(request.perfil_elo, 'professor_perfil', None) or self.instance.professor
+        for entrega in SolicitacaoConclusao.objects.select_for_update().filter(
+                atividade=self.instance, situacao='PENDENTE'):
+            entrega.situacao = 'APROVADA'
+            entrega.professor = professor
+            entrega.respondido_em = timezone.now()
+            entrega.save(update_fields=['situacao', 'professor', 'respondido_em'])
+            registrar('APROVACAO', request=request, objeto=entrega,
+                      detalhes='Entrega aprovada ao concluir a atividade pelo formulário de edição.')
 
     def save(self, commit=True):
         atividade = super().save(commit=False)

@@ -3,7 +3,7 @@
 {% block estilos_pagina %}
 <link rel="stylesheet" href="{% static 'aplicacao/css/paginas/senhas.css' %}?v=20261112-requisitos">
 {% endblock %}
-{% block titulo_pagina %}ELO - Redefinir senha{% endblock %}
+{% block titulo_pagina %}ELO - {% if is_ativacao %}Ativar acesso{% else %}Redefinir senha{% endif %}{% endblock %}
 {% block conteudo %}
 <header class="topo-pagina">
     <div>

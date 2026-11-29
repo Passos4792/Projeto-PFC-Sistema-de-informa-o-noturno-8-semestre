@@ -57,7 +57,7 @@
         <div class="tabela-responsiva">
 
 
-            <table>
+            <table class="tabela-cartoes">
 
                 <thead>
                     <tr>
@@ -69,10 +69,10 @@
                     {% for professor in professores %}
 
                         <tr>
-                            <td>{% include 'aplicacao/partials/pessoa-identificacao.html' with pessoa=professor %}</td>
-                            <td>{{ professor.usuario }}</td>
-                            <td>{{ professor.quantidade_alunos }} aluno{{ professor.quantidade_alunos|pluralize }}</td>
-                            <td><span class="situacao {% if not professor.ativo %}inativo{% endif %}">{% if professor.ativo %}Ativo{% else %}Inativo{% endif %}</span></td>
+                            <td data-label="Professor" class="celula-titulo">{% include 'aplicacao/partials/pessoa-identificacao.html' with pessoa=professor %}</td>
+                            <td data-label="Usuário">{{ professor.usuario }}</td>
+                            <td data-label="Alunos">{{ professor.quantidade_alunos }} aluno{{ professor.quantidade_alunos|pluralize }}</td>
+                            <td data-label="Situação"><span class="situacao {% if not professor.ativo %}inativo{% endif %}">{% if professor.ativo %}Ativo{% else %}Inativo{% endif %}</span></td>
                             <td class="acoes">
                                 <div class="elo-pessoas-acoes">
                                 {% if request.perfil_elo.gestor and not professor.usuario.gestor and professor.usuario.conta_id and not professor.usuario.conta.is_superuser %}<a class="botao-extra" href="{% url 'usuario-redefinir-senha' professor.usuario_id %}">Redefinir senha</a>{% endif %}

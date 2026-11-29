@@ -102,16 +102,16 @@
         </div>
         {% else %}
         <div class="tabela-responsiva">
-            <table class="tabela-atividades-gestao">
+            <table class="tabela-atividades-gestao tabela-cartoes">
                 <thead><tr><th>Atividade</th><th>Aluno</th><th>Conteúdo</th><th>Entrega</th><th class="coluna-situacao">Situação</th><th>Ações</th></tr></thead>
                 <tbody>
                     {% for atividade in pagina %}
                     <tr>
-                        <td><strong>{{ atividade.titulo }}</strong></td>
-                        <td>{{ atividade.aluno.nome_completo }}</td>
-                        <td>{{ atividade.disciplina.nome|default:'Sem conteúdo' }}</td>
-                        <td>{{ atividade.data_entrega|date:'d/m/Y'|default:'—' }}</td>
-                        <td class="coluna-situacao">
+                        <td data-label="Atividade" class="celula-titulo"><strong>{{ atividade.titulo }}</strong></td>
+                        <td data-label="Aluno">{{ atividade.aluno.nome_completo }}</td>
+                        <td data-label="Conteúdo">{{ atividade.disciplina.nome|default:'Sem conteúdo' }}</td>
+                        <td data-label="Entrega">{{ atividade.data_entrega|date:'d/m/Y'|default:'—' }}</td>
+                        <td class="coluna-situacao" data-label="Situação">
                             {% if atividade.aguardando_aprovacao %}
                             <span class="estado-atividade estado-atividade--avaliacao">Aguardando avaliação</span>
                             {% elif atividade.situacao == 'CONCLUIDA' %}

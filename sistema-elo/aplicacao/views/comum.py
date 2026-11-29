@@ -36,6 +36,9 @@ def _mostrar_lista(request, titulo, subtitulo, pagina_ativa, cabecalhos, linhas,
     if pagina is None:
         pagina = Paginator(linhas, 10).get_page(request.GET.get('pagina'))
         linhas = pagina.object_list
+    for linha in linhas:
+        # Rótulo de cada célula, usado no modo cartão das telas estreitas.
+        linha['celulas'] = list(zip(cabecalhos, linha['valores']))
     filtros = request.GET.copy()
     filtros.pop('pagina', None)
     return render(
@@ -89,6 +92,8 @@ def _salvar(request, formulario_classe, titulo, pagina_ativa, rota_sucesso, inst
     if request.method == "POST" and formulario.is_valid():
         with transaction.atomic():
             objeto = formulario.save()
+            if hasattr(formulario, 'apos_salvar'):
+                formulario.apos_salvar(request)
             registrar('EDICAO' if instancia is not None else 'CRIACAO', request=request,
                       objeto=objeto, detalhes=detalhes_formulario(formulario))
             if getattr(formulario, 'conteudo_criado', None):

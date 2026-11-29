@@ -111,11 +111,11 @@
     {% if secao == 'acompanhamento' %}
     <section class="painel">
         <div class="painel-cabecalho"><div><h2>Conteúdos e realizações</h2><p>{{ dados.conteudos|length }} conteúdo(s). Atividades canceladas não entram nos totais.</p></div></div>
-        <div class="tabela-responsiva"><table>
+        <div class="tabela-responsiva"><table class="tabela-cartoes">
             <thead><tr><th>Conteúdo</th><th>Total</th><th>Realizadas</th><th>Pendentes</th></tr></thead>
             <tbody>{% for conteudo in conteudos_lista %}<tr>
-                <td><strong>{{ conteudo.nome }}</strong>{% if not conteudo.ativo %}<span class="etiqueta">Inativo</span>{% endif %}{% if conteudo.descricao %}<p class="nota-painel">{{ conteudo.descricao }}</p>{% endif %}</td>
-                <td>{{ conteudo.total }}</td><td>{{ conteudo.realizadas }}</td><td>{{ conteudo.pendentes }}</td>
+                <td data-label="Conteúdo" class="celula-titulo"><strong>{{ conteudo.nome }}</strong>{% if not conteudo.ativo %}<span class="etiqueta">Inativo</span>{% endif %}{% if conteudo.descricao %}<p class="nota-painel">{{ conteudo.descricao }}</p>{% endif %}</td>
+                <td data-label="Total">{{ conteudo.total }}</td><td data-label="Realizadas">{{ conteudo.realizadas }}</td><td data-label="Pendentes">{{ conteudo.pendentes }}</td>
             </tr>{% empty %}<tr><td colspan="4" class="sem-dados">Nenhum conteúdo encontrado. Cadastre atividades para visualizar o resumo por conteúdo.</td></tr>{% endfor %}</tbody>
         </table></div>
         {% include 'aplicacao/partials/paginacao.html' with pagina=pagina_conteudos filtros=filtros_conteudos parametro='pagina_conteudos' titulo='conteúdos' %}

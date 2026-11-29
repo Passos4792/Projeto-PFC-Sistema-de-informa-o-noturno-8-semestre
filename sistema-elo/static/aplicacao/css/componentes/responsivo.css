@@ -1,0 +1,223 @@
+/* ==========================================================================
+   ELO — ajustes para celular e tablet (carregado por último).
+   Até 800px: barra superior fixa, menu em gaveta lateral e conteúdo em
+   coluna única, sem rolagem horizontal da página.
+   ========================================================================== */
+
+.icone-menu-movel { display: none; }
+
+img, video, canvas { max-width: 100%; }
+img { height: auto; }
+
+@media (max-width: 800px) {
+  /* clip evita rolagem lateral sem quebrar a barra superior "sticky". */
+  html, body { overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
+
+  /* Estrutura: barra em cima, conteúdo embaixo. O menu sai do fluxo. */
+  .estrutura-pagina,
+  body.menu-minimizado .estrutura-pagina {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .estrutura-pagina > .barra-superior {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 60px;
+    padding: 8px 12px 8px 62px;
+  }
+  .estrutura-pagina > .conteudo {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    padding: 20px 16px 48px;
+  }
+
+  /* Botão do menu dentro da barra superior. */
+  .estrutura-pagina > .alternar-menu,
+  body.menu-minimizado .estrutura-pagina > .alternar-menu {
+    position: fixed;
+    z-index: 42;
+    top: 10px;
+    left: 12px;
+    right: auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .estrutura-pagina > .alternar-menu .icone-alternar-menu { display: none; }
+  .estrutura-pagina > .alternar-menu .icone-menu-movel {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .estrutura-pagina > .alternar-menu .icone-menu-movel--fechar,
+  body.menu-movel-aberto .estrutura-pagina > .alternar-menu .icone-menu-movel--abrir { display: none; }
+  body.menu-movel-aberto .estrutura-pagina > .alternar-menu .icone-menu-movel--fechar { display: block; }
+
+  /* Menu em gaveta. */
+  .estrutura-pagina > .menu-lateral,
+  body.menu-minimizado .estrutura-pagina > .menu-lateral {
+    position: fixed;
+    z-index: 39;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: none;
+    padding: 74px 14px 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    border-right: 1px solid #e3ddd7;
+    background: #fffdfb;
+    box-shadow: none;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  body.menu-movel-aberto .estrutura-pagina > .menu-lateral {
+    transform: none;
+    visibility: visible;
+    box-shadow: 12px 0 34px rgba(30, 46, 66, .2);
+    transition: transform .25s ease;
+  }
+  body.menu-movel-aberto::after {
+    content: "";
+    position: fixed;
+    z-index: 38;
+    inset: 0;
+    background: rgba(33, 47, 67, .38);
+  }
+
+  .estrutura-pagina .menu-navegacao,
+  body.menu-minimizado .estrutura-pagina .menu-navegacao {
+    display: block;
+    margin-top: 0;
+  }
+  .estrutura-pagina .menu-navegacao p { margin: 14px 10px 6px; }
+  .estrutura-pagina .menu-navegacao a,
+  body.menu-minimizado .estrutura-pagina .menu-navegacao a {
+    justify-content: flex-start;
+    min-height: 46px;
+    padding: 8px 11px;
+    font-size: .95rem;
+  }
+  body.menu-minimizado .estrutura-pagina .menu-navegacao b,
+  body.menu-minimizado .estrutura-pagina .menu-navegacao p,
+  body.menu-minimizado .estrutura-pagina .links-legais-menu { display: revert; }
+  body.menu-minimizado .estrutura-pagina .menu-navegacao .menu-cadastros .alternar-cadastros { display: grid; }
+
+  /* Barra superior compacta. */
+  .marca-superior { min-width: 0; }
+  .marca-superior img { width: 70px; }
+  .menu-perfil summary { padding: 2px; }
+  .opcoes-perfil { right: -4px; min-width: min(260px, calc(100vw - 24px)); }
+
+  /* Cabeçalhos e textos longos não podem empurrar a largura da página. */
+  .conteudo h1, .conteudo h2, .conteudo h3, .conteudo p, .conteudo td, .conteudo th,
+  .conteudo li, .conteudo label, .conteudo strong, .conteudo a { overflow-wrap: anywhere; }
+  .topo-pagina { gap: 14px; }
+  .topo-pagina > * { min-width: 0; }
+
+  /* Campos nunca maiores que a tela. */
+  .conteudo input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .conteudo select, .conteudo textarea, .conteudo .campo-formulario { max-width: 100%; min-width: 0; }
+  .filtro-aluno-inicio select, .filtro-aluno-inicio .elo-selecao { min-width: 0; width: 100%; }
+  .progresso-inicio { padding: 20px 18px; }
+  .progresso-inicio-cabecalho > * { min-width: 0; max-width: 100%; }
+  .progresso-inicio-cabecalho > form { flex: 1 1 100%; }
+  .elo-selecao-gatilho { max-width: 100%; }
+  .elo-selecao-valor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 650px) {
+  /* Em coluna, a base flex vira altura: evita os espaços vazios nos filtros. */
+  .filtros-atividades > *, .filtros-atividades .grupo-campo, .filtros-atividades .filtro-busca { flex: 0 0 auto; }
+}
+
+/* Tabelas viram cartões empilhados: cada célula mostra o rótulo da coluna
+   (celular e tablet; em telas largas a tabela continua igual). */
+@media (max-width: 900px) {
+  .estrutura-pagina .conteudo table.tabela-cartoes { min-width: 0; width: 100%; border-collapse: separate; }
+  .estrutura-pagina .conteudo .tabela-cartoes thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .estrutura-pagina .conteudo .tabela-cartoes tbody,
+  .estrutura-pagina .conteudo .tabela-cartoes tr { display: block; width: 100%; }
+  .estrutura-pagina .conteudo .tabela-cartoes tr { padding: 14px 16px; border-bottom: 1px solid #e8e2dc; }
+  .estrutura-pagina .conteudo .tabela-cartoes tbody tr:last-child { border-bottom: 0; }
+  .estrutura-pagina .conteudo .tabela-cartoes td,
+  .estrutura-pagina .conteudo .tabela-cartoes td.acoes-atividade-tabela {
+    display: grid;
+    grid-template-columns: minmax(84px, 32%) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 5px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .estrutura-pagina .conteudo .tabela-cartoes td::before {
+    content: attr(data-label);
+    color: #63758e;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .estrutura-pagina .conteudo .tabela-cartoes td.celula-titulo { display: block; padding-bottom: 8px; font-size: 1rem; }
+  .estrutura-pagina .conteudo .tabela-cartoes td.celula-titulo::before,
+  .estrutura-pagina .conteudo .tabela-cartoes td:not([data-label])::before { content: none; }
+  .estrutura-pagina .conteudo .tabela-cartoes td:not([data-label]),
+  .estrutura-pagina .conteudo .tabela-cartoes td.acoes,
+  .estrutura-pagina .conteudo .tabela-cartoes td.sem-dados { display: block; }
+  .estrutura-pagina .conteudo .tabela-cartoes td.acoes { padding-top: 12px; }
+  .estrutura-pagina .conteudo .tabela-cartoes .elo-pessoas-acoes,
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-atividade-conteudo,
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-pedido-senha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto;
+  }
+  .estrutura-pagina .conteudo .tabela-cartoes .elo-pessoas-acoes > a,
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-atividade-conteudo > a,
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-pedido-senha a,
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-pedido-senha button {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .estrutura-pagina .conteudo .tabela-cartoes .menu-acoes-linha summary { min-width: 44px; min-height: 44px; }
+  .estrutura-pagina .conteudo .tabela-cartoes .acoes-pedido-senha form { margin: 0; }
+}
+
+/* Atividades do aluno/responsável: já tinham layout em cartões, faltava caber na tela. */
+@media (max-width: 620px) {
+  .estrutura-pagina .conteudo table.elo-tabela-atividades,
+  .estrutura-pagina .conteudo .elo-tabela-atividades tbody { display: block; width: 100%; min-width: 0; }
+  .estrutura-pagina .conteudo .elo-tabela-atividades tbody tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .estrutura-pagina .conteudo .elo-tabela-atividades td { min-width: 0; max-width: none; }
+  .estrutura-pagina .conteudo .elo-tabela-atividades .elo-abrir-atividade {
+    display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estrutura-pagina > .menu-lateral { transition: none !important; }
+}

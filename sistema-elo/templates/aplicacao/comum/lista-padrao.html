@@ -54,7 +54,7 @@
         <div class="tabela-responsiva">
 
 
-            <table>
+            <table class="tabela-cartoes">
 
                 <thead>
 
@@ -70,8 +70,8 @@
                     {% for linha in linhas %}
 
                         <tr>
-                            {% for valor in linha.valores %}
-                            <td>
+                            {% for rotulo, valor in linha.celulas %}
+                            <td data-label="{{ rotulo }}"{% if forloop.first %} class="celula-titulo"{% endif %}>
                                 {% if forloop.first and linha.pessoa %}
                                     {% include 'aplicacao/partials/pessoa-identificacao.html' with pessoa=linha.pessoa %}
                                 {% elif forloop.last and pagina_ativa == 'alunos' or forloop.last and pagina_ativa == 'responsaveis' %}

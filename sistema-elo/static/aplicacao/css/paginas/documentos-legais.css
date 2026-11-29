@@ -462,3 +462,14 @@
     .navegacao-documentos a { flex: 1; text-align: center; }
     .acoes-documento { flex-wrap: wrap; }
 }
+
+/* Celular: cada finalidade vira um cartão com os três campos rotulados. */
+@media (max-width: 640px) {
+  .tabela-documento { min-width: 0; width: 100%; }
+  .tabela-documento thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tabela-documento, .tabela-documento tbody, .tabela-documento tr, .tabela-documento td { display: block; width: 100%; }
+  .tabela-documento tr { padding: 12px 0; border-bottom: 1px solid #e3e8f0; }
+  .tabela-documento td { padding: 4px 14px; border: 0; }
+  .tabela-documento td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: #5b6e88; font-size: .74rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+  .tabela-documento td:first-child { font-weight: 700; }
+}

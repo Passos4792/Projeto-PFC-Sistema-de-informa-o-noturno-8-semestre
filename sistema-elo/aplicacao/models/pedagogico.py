@@ -128,7 +128,10 @@ class Atividade(models.Model):
                 raise ValidationError({'disciplina': 'Escolha um conteúdo ativo.'})
         if self.pk and SolicitacaoConclusao.objects.filter(atividade_id=self.pk, situacao='PENDENTE').exists():
             anterior = Atividade.objects.filter(pk=self.pk).values('aluno_id', 'situacao').first()
-            if anterior and (anterior['aluno_id'] != self.aluno_id or anterior['situacao'] != self.situacao):
+            # Concluir pelo formulário de edição aprova a entrega pendente (ver FormularioAtividade).
+            conclui_entrega = self.situacao == self.Situacao.CONCLUIDA and getattr(self, '_aprovar_entrega_pendente', False)
+            if anterior and (anterior['aluno_id'] != self.aluno_id or
+                             (anterior['situacao'] != self.situacao and not conclui_entrega)):
                 raise ValidationError('Analise a solicitação de conclusão antes de mudar o aluno ou a situação.')
         if self.pk and self.situacao == 'CONCLUIDA':
             anterior = Atividade.objects.filter(pk=self.pk).values('aluno_id').first()
